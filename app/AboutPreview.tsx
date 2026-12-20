@@ -59,7 +59,7 @@ export default function AboutPreview() {
             viewport={{ once: true, margin: "-100px" }}
           >
             <img
-              src="/images/gallery/staff-team.jpg"
+              src="/images/teacture.jpeg"
               alt="Regcos Christian Academy staff standing together outside the school entrance"
               width={1920}
               height={1440}

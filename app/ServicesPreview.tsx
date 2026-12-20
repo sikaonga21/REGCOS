@@ -13,7 +13,7 @@ export default function ServicesPreview() {
       description:
         'Passionate, caring educators who inspire excellence, character, and a love for learning in every child.',
       points: ['Dedicated guidance', 'Strong mentorship', 'Joyful learning'],
-      image: '/images/gallery/teacher-maths-lesson.jpg',
+      image: '/images/teacture.jpeg',
       reverse: false,
     },
     {

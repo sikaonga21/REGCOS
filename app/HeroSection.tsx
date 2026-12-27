@@ -6,26 +6,12 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'phosphor-react';
 
-const slides = [
-  {
-    url: '/images/gallery/classroom-hands-up.jpg',
-    alt: 'Pupils raising their hands to answer a question in class',
-  },
-  {
-    url: '/images/gallery/music2.jpg',
-    alt: 'Children playing recorders together in the school music room',
-  },
-  {
-    url: '/images/gallery/ict-lab-duo.jpg',
-    alt: 'Two pupils smiling at their computers in the ICT lab',
-  },
-  {
-    url: '/images/gallery/outdoor.jpg',
-    alt: 'Regcos Christian Academy staff outside the school entrance',
-  },
-];
+type HeroSlide = {
+  url: string;
+  alt: string;
+};
 
-export default function HeroSection() {
+export default function HeroSection({ slides }: { slides: HeroSlide[] }) {
   const [activeSlide, setActiveSlide] = useState(0);
 
   useEffect(() => {
@@ -34,7 +20,7 @@ export default function HeroSection() {
     }, 5000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [slides.length]);
 
   return (
     <section className="relative h-screen w-full min-w-0 overflow-hidden bg-[#f5f7fb]">

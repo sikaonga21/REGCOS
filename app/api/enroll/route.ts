@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { isDatabaseConfigured, sql } from '@/lib/db/client';
 import { recordAudit } from '@/lib/auth/guard';
-import { getSettings } from '@/lib/db/settings';
+import { ENROLLMENT_NOTIFICATION_EMAIL, getSettings } from '@/lib/db/settings';
 
 export const dynamic = 'force-dynamic';
 
@@ -136,12 +136,12 @@ export async function POST(request: NextRequest) {
   }
 
   // Notification address is configurable from the admin Settings page.
-  let notifyTo = process.env.ADMIN_EMAIL || '';
+  let notifyTo = ENROLLMENT_NOTIFICATION_EMAIL;
   try {
     const settings = await getSettings();
-    notifyTo = settings.admin_notification_email || notifyTo || settings.email;
+    notifyTo = settings.admin_notification_email || ENROLLMENT_NOTIFICATION_EMAIL;
   } catch {
-    // Settings are optional; fall back to the environment variable.
+    // Settings are optional; keep the requested enrollment inbox as the fallback.
   }
 
   try {

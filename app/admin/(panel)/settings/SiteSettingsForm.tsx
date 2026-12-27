@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ImageSquare } from 'phosphor-react';
 import {
   Button,
   Card,
@@ -11,7 +12,15 @@ import {
   Textarea,
   useToast,
 } from '@/components/admin/ui';
+import { MediaPickerModal } from '@/components/admin/MediaPicker';
 import type { SiteSettings } from '@/lib/db/settings';
+
+const HERO_IMAGE_KEYS = [
+  ['hero_image_1_url', 'hero_image_1_alt'],
+  ['hero_image_2_url', 'hero_image_2_alt'],
+  ['hero_image_3_url', 'hero_image_3_alt'],
+  ['hero_image_4_url', 'hero_image_4_alt'],
+] as const;
 
 export default function SiteSettingsForm({
   settings,
@@ -23,9 +32,15 @@ export default function SiteSettingsForm({
   const toast = useToast();
   const [form, setForm] = useState<SiteSettings>(settings);
   const [saving, setSaving] = useState(false);
+  const [pickerIndex, setPickerIndex] = useState<number | null>(null);
 
   const update = <K extends keyof SiteSettings>(key: K, value: SiteSettings[K]) =>
     setForm((current) => ({ ...current, [key]: value }));
+
+  const updateHero = (index: number, field: 'url' | 'alt', value: string) => {
+    const key = HERO_IMAGE_KEYS[index][field === 'url' ? 0 : 1];
+    update(key, value);
+  };
 
   const dirty = JSON.stringify(form) !== JSON.stringify(settings);
 
@@ -117,6 +132,48 @@ export default function SiteSettingsForm({
 
       <Card>
         <CardHeader
+          title="Home hero images"
+          description="Choose the four images shown in the rotating home page hero."
+        />
+        <div className="grid gap-5 md:grid-cols-2">
+          {HERO_IMAGE_KEYS.map(([urlKey, altKey], index) => (
+            <div key={urlKey} className="rounded-xl border border-slate-200 p-3">
+              <div className="mb-3 overflow-hidden rounded-lg bg-slate-100">
+                {form[urlKey] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={form[urlKey]}
+                    alt={form[altKey] || `Hero slide ${index + 1}`}
+                    className="aspect-[16/9] w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex aspect-[16/9] items-center justify-center text-slate-400">
+                    <ImageSquare size={28} />
+                  </div>
+                )}
+              </div>
+              <Field label={`Slide ${index + 1} description`}>
+                <Input
+                  value={form[altKey]}
+                  onChange={(event) => updateHero(index, 'alt', event.target.value)}
+                  placeholder="Describe this image"
+                />
+              </Field>
+              <Button
+                variant="outline"
+                className="mt-3 w-full"
+                onClick={() => setPickerIndex(index)}
+              >
+                <ImageSquare size={15} />
+                {form[urlKey] ? 'Change image' : 'Choose image'}
+              </Button>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader
           title="Announcements and admissions"
           description="Quick switches you can flip without a redeploy."
         />
@@ -170,7 +227,7 @@ export default function SiteSettingsForm({
         />
         <Field
           label="Notification email"
-          hint="Falls back to the ADMIN_EMAIL environment variable, then the public email address. Sending also needs RESEND_API_KEY to be set."
+          hint="New enrollment applications are sent here. Sending also needs RESEND_API_KEY to be set."
         >
           <Input
             type="email"
@@ -194,6 +251,20 @@ export default function SiteSettingsForm({
           Save settings
         </Button>
       </div>
+
+      <MediaPickerModal
+        open={pickerIndex !== null}
+        onClose={() => setPickerIndex(null)}
+        folder="gallery"
+        onSelect={(assets) => {
+          const asset = assets[0];
+          if (!asset || pickerIndex === null) return;
+          updateHero(pickerIndex, 'url', asset.url);
+          if (!form[HERO_IMAGE_KEYS[pickerIndex][1]] && asset.alt) {
+            updateHero(pickerIndex, 'alt', asset.alt);
+          }
+        }}
+      />
     </div>
   );
 }

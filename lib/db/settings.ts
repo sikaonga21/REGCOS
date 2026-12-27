@@ -1,5 +1,7 @@
 import { isDatabaseConfigured, query, sql } from '@/lib/db/client';
 
+export const ENROLLMENT_NOTIFICATION_EMAIL = 'regcoschristianacademy@gmail.com';
+
 /**
  * Site settings the admin can edit without a redeploy. Defaults mirror what is
  * currently hard-coded across the public pages, so an empty table behaves exactly
@@ -19,7 +21,15 @@ export const SETTINGS_DEFAULTS = {
   announcement_text: '',
   announcement_active: false,
   enrollment_open: true,
-  admin_notification_email: '',
+  admin_notification_email: ENROLLMENT_NOTIFICATION_EMAIL,
+  hero_image_1_url: '/images/gallery/classroom-hands-up.jpg',
+  hero_image_1_alt: 'Pupils raising their hands to answer a question in class',
+  hero_image_2_url: '/images/gallery/music2.jpg',
+  hero_image_2_alt: 'Children playing recorders together in the school music room',
+  hero_image_3_url: '/images/gallery/ict-lab-duo.jpg',
+  hero_image_3_alt: 'Two pupils smiling at their computers in the ICT lab',
+  hero_image_4_url: '/images/gallery/outdoor.jpg',
+  hero_image_4_alt: 'Regcos Christian Academy staff outside the school entrance',
 } as const;
 
 export type SettingsKey = keyof typeof SETTINGS_DEFAULTS;
